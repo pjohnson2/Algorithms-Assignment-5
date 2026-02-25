@@ -5,13 +5,13 @@ Implement three greedy algorithms for delivery optimization.
 
 import json
 import time
-
+import pandas as pd
 
 # ============================================================================
 # PART 1: PACKAGE PRIORITIZATION (Activity Selection)
 # ============================================================================
 
-def maximize_deliveries(time_windows):
+def maximize_deliveries(time_windows,already_sorted=False):
     """
     Schedule the maximum number of deliveries given time window constraints.
     
@@ -36,10 +36,22 @@ def maximize_deliveries(time_windows):
     # TODO: Implement greedy algorithm for activity selection
     # Hint: What greedy choice gives you the most room for future deliveries?
     # Hint: Think about sorting by a specific attribute
-    
-    pass  # Delete this and write your code
-
-
+    list=[]
+    #Sort the time windows by their end times
+    if not already_sorted:
+        time_windows = sorted(time_windows,key=lambda x:x["end"])
+    #Iterate through every item
+    i = 0
+    #Add the first item, as that will always be the best option
+    list.append(time_windows[i])
+    while i < len(time_windows):
+        #If this item starts at or after the last end time, add it
+        if time_windows[i]["start"] >= list[-1]["end"]:
+            list.append(time_windows[i])
+        else:
+            pass
+        i+= 1
+    return list
 # ============================================================================
 # PART 2: TRUCK LOADING (Fractional Knapsack)
 # ============================================================================
@@ -75,10 +87,32 @@ def optimize_truck_load(packages, weight_limit):
     # TODO: Implement greedy algorithm for fractional knapsack
     # Hint: What ratio determines which packages are most valuable per pound?
     # Hint: You can take fractions - if you have 5 lbs capacity left and a 10 lb package, take 0.5 of it
+    #Sort the packages by the priority divided by the weight
+    packages_sorted = sorted(packages,key=lambda x:x["priority"]/x["weight"],reverse=True)
+    weight = 0
+    priority = 0
+    ls = []
+    i = 0
+    while weight < weight_limit and i < len(packages_sorted):
+        #Select the maximum fraction of the highest weight item we can carry
+        fraction = min(packages_sorted[i]["weight"],
+                           weight_limit-weight)/packages_sorted[i]["weight"]
+        #Add the package id and fraction to the item
+        dict = {
+            "package_id":packages_sorted[i]["package_id"],
+            "fraction":fraction
+        }
+        ls.append(dict)
+        weight = weight + (packages_sorted[i]["weight"] * fraction)
+        priority += packages_sorted[i]["priority"] * fraction
+        i += 1
     
-    pass  # Delete this and write your code
-
-
+    return {
+        "total_priority":priority,
+        "total_weight":weight,
+        "packages":ls
+    }
+    
 # ============================================================================
 # PART 3: DRIVER ASSIGNMENT (Interval Scheduling)
 # ============================================================================
@@ -111,10 +145,23 @@ def minimize_drivers(deliveries):
     # TODO: Implement greedy algorithm for interval scheduling
     # Hint: How do you know if a delivery overlaps with another?
     # Hint: Can you assign a delivery to an existing driver, or do you need a new one?
-    
-    pass  # Delete this and write your code
-
-
+    list = []
+    deliveries = sorted(deliveries,key=lambda x:x["end"])
+    #Iterate through every item
+    for item in deliveries:
+        #Loop through each driver checking whether they can take the item
+        for driver in list:
+            #If they can, add the item to their deliveries and exit the loop
+            if item["start"] >= driver[-1]["end"]:
+                driver.append(item)
+                break
+        #If the item has not been assigned to any driver, create a new driver list
+        else:
+            list.append([item])
+    return {
+        "num_drivers":len(list),
+        "assignments":list    
+    }
 # ============================================================================
 # TESTING & BENCHMARKING
 # ============================================================================
@@ -294,12 +341,12 @@ def benchmark_scenarios():
 if __name__ == "__main__":
     print("GREEDY ALGORITHMS ASSIGNMENT - STARTER CODE")
     print("Implement the greedy functions above, then run tests.\n")
-    
+
     # Uncomment these as you complete each part:
     
-    # test_package_prioritization()
-    # test_truck_loading()
-    # test_driver_assignment()
-    # benchmark_scenarios()
+    test_package_prioritization()
+    test_truck_loading()
+    test_driver_assignment()
+    benchmark_scenarios()
     
     print("\n⚠ Uncomment the test functions in the main block to run tests!")
