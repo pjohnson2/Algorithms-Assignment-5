@@ -11,7 +11,7 @@ import pandas as pd
 # PART 1: PACKAGE PRIORITIZATION (Activity Selection)
 # ============================================================================
 
-def maximize_deliveries(time_windows,already_sorted=False):
+def maximize_deliveries(time_windows):
     """
     Schedule the maximum number of deliveries given time window constraints.
     
@@ -38,8 +38,7 @@ def maximize_deliveries(time_windows,already_sorted=False):
     # Hint: Think about sorting by a specific attribute
     list=[]
     #Sort the time windows by their end times
-    if not already_sorted:
-        time_windows = sorted(time_windows,key=lambda x:x["end"])
+    time_windows = sorted(time_windows,key=lambda x:x["end"])
     #Iterate through every item
     i = 0
     #Add the first item, as that will always be the best option
@@ -48,8 +47,6 @@ def maximize_deliveries(time_windows,already_sorted=False):
         #If this item starts at or after the last end time, add it
         if time_windows[i]["start"] >= list[-1]["end"]:
             list.append(time_windows[i])
-        else:
-            pass
         i+= 1
     return list
 # ============================================================================
